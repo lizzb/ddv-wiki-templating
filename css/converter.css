@@ -344,4 +344,5 @@ p {
   padding: 6px 12px;
   font-size: 14px;
   font-weight: bold;
+  white-space: pre-line; /* one note per line (DDV-82) */
 }
