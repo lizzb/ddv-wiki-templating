@@ -81,7 +81,8 @@ var SETTINGS = {
 // A version only matches as text, as the switches did. New pairs for an update can be passed in
 // the wikiVersionLabels setting instead of editing this table.
 var WIKI_VERSION_RULES = [
-  { labels: { '1.14.3': '1.14', '1.20.11': '1.20', '1.24.1': 'Adventure Pack 1' /* "temporary hard force" */, '1.24.11': '1.24' } },
+  { labels: { '1.14.3': '1.14', '1.20.11': '1.20', '1.24.1': 'Adventure Pack 1' /* "temporary hard force" */, '1.24.11': '1.24',
+              '1.26.10': '1.26' /* owner, 2026-12-09: the wiki labels this build's items 1.26 */ } },
   { when: function (item) { return item.collection == 'EI' || item.collection == 'Eternity Isle'; },
     labels: { '1.8': 'Expansion 1-1', '1.10': 'Expansion 1-2', '1.12': 'Expansion 1-3' } },
   // Merida/Flynn/Hades friendship or quest items released in 1.14.1 count as Expansion 2-1 even in DV
