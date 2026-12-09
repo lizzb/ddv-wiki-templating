@@ -4,6 +4,8 @@
 //   - addMissingItemType: a paste with no itemType column gets one
 //   - findLeftovers: what the rendered output still holds of %%...%%, TODO_ and undefined
 //   - lineNumbers: the numbers shown beside the input box
+//   - removeHiddenCharacters / hiddenCharactersText: control characters copied along with game text (DDV-82)
+//   - pasteProblemText: what the output box says when the pasted rows cannot be read (DDV-82)
 var DDVPage = (function () {
 
 // Line breaks inside quoted cells become " // ". The parser cannot take a real line break inside a cell,
@@ -94,6 +96,52 @@ function leftoversText(found) {
   }).join('; ');
 }
 
+// Control characters other than tab and line breaks (U+0000-U+001F, U+007F) are invisible in the input
+// box but break the page's JSON and would land in the article. They are taken out; found lists each one
+// with its line number in the paste (line 1 = the header row) so the note can say where it was (DDV-82).
+function removeHiddenCharacters(text) {
+  var out = '';
+  var found = [];
+  var line = 1;
+  text = String(text);
+  for (var i = 0; i < text.length; i++) {
+    var ch = text[i];
+    var code = ch.charCodeAt(0);
+    if (ch === '\n') line++;
+    if ((code < 0x20 && ch !== '\t' && ch !== '\n' && ch !== '\r') || code === 0x7f) {
+      found.push({ line: line, code: 'U+' + ('000' + code.toString(16).toUpperCase()).slice(-4) });
+      continue;
+    }
+    out += ch;
+  }
+  return { text: out, found: found };
+}
+
+function hiddenCharactersText(found) {
+  if (!found.length) return '';
+  var where = [];
+  found.forEach(function (f) {
+    var s = 'line ' + f.line + ' (' + f.code + ')';
+    if (where.indexOf(s) < 0) where.push(s);
+  });
+  return 'Removed ' + found.length + ' hidden character' + (found.length === 1 ? '' : 's') +
+    ' from the paste: ' + where.slice(0, 5).join(', ') + (where.length > 5 ? ', ...' : '') +
+    '. The output is fine; the source cell has it too, so fix it there if you can.';
+}
+
+// The output box text when the rows cannot be read. json is the page's JSON of the rows: the message
+// points at the row and shows the text around the spot.
+function pasteProblemText(message, json) {
+  var text = 'Paste problem: the pasted rows could not be read (' + message + ').';
+  var m = /position (\d+)/.exec(String(message));
+  if (m && json) {
+    var at = Number(m[1]);
+    var row = String(json).slice(0, at).split('{').length - 1;
+    text += '\nAround data row ' + row + ': ' + JSON.stringify(String(json).slice(Math.max(0, at - 40), at + 20));
+  }
+  return text + '\nCopy the rows again; if it keeps happening, paste this message to Claude.';
+}
+
 // "1\n2\n...\nn" for a box holding text.
 function lineNumbers(text) {
   var n = String(text).split('\n').length;
@@ -108,16 +156,20 @@ var api = {
   findLeftovers: findLeftovers,
   leftoversText: leftoversText,
   lineNumbers: lineNumbers,
+  removeHiddenCharacters: removeHiddenCharacters,
+  hiddenCharactersText: hiddenCharactersText,
+  pasteProblemText: pasteProblemText,
   showLeftovers: function () {},
   updateLineNumbers: function () {}
 };
 
 if (typeof document !== 'undefined') {
   // warning above the output box
-  api.showLeftovers = function (output) {
+  // notes: other lines for the same box, e.g. the hidden characters taken out of the paste (DDV-82)
+  api.showLeftovers = function (output, notes) {
     var box = document.getElementById('output-warning');
     if (!box) return;
-    var text = leftoversText(findLeftovers(output));
+    var text = (notes || []).concat([leftoversText(findLeftovers(output))]).filter(Boolean).join('\n');
     box.textContent = text;
     box.style.display = text ? 'block' : 'none';
   };
