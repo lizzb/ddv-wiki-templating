@@ -588,7 +588,9 @@ function splitTags(value) {
 
 // DDV-35: the |tags= value. Star path tags are kept in the sheet in their real order; the wiki does not
 // show them, because the star path is indicated in a separate line item.
-// - tags box off: one comment around the whole list and nothing inside it, e.g. <!--Elegant, Pop City, Cute-->
+// - tags box off: each run of hidden tags and each run of other tags is a comment of its own, in the cell's order, so
+//   uncommenting the other tags by hand leaves the star path tag hidden (2026-12-11):
+//   <!--Pop City, --><!--Rustic, Cute-->   /   <!--Rustic--><!--, Pop City--><!--, Cute-->   /   no hidden tag: <!--Rustic, Cute-->
 // - tags box on: only the hidden tags are commented, a run of them as one comment:
 //   Rustic<!--, Pop City-->, Cute   /   <!--Pop City, -->Rustic, Cute   /   Rustic<!--, Pop City-->   /   <!--Pop City-->
 // A cell that already hides exactly what would be hidden (with <!-- --> or « ») is kept as written. Any
@@ -602,15 +604,13 @@ function commentOutStarPathTags(value, isConfirmed, item) {
     // blank, or only "-": as written
     return (cellHides && !isConfirmed) ? '<!--' + value.replace(/<!--|-->|[«»]/g, '') + '-->' : wrapComment(value, !isConfirmed);
   }
-  if (!isConfirmed) {
-    if (!cellHides) return wrapComment(value, true);
-    return '<!--' + split.tags.map(function (t) { return t.name; }).join(', ') + '-->';
-  }
   var hiddenNames = hiddenTagNames(item);
   var tags = split.tags.map(function (t) {
     return { name: t.name, hidden: t.hidden || hiddenNames.indexOf(t.name.toLowerCase()) >= 0, cellHid: t.hidden };
   });
-  if (split.wellFormed && tags.every(function (t) { return t.hidden === t.cellHid; })) return value;
+  var anyHidden = tags.some(function (t) { return t.hidden; });
+  if (!isConfirmed && !cellHides && !anyHidden) return wrapComment(value, true);
+  if (isConfirmed && split.wellFormed && tags.every(function (t) { return t.hidden === t.cellHid; })) return value;
   var out = '', run = [], shown = 0;
   tags.forEach(function (t) {
     if (t.hidden) { run.push(t.name); return; }
@@ -620,6 +620,10 @@ function commentOutStarPathTags(value, isConfirmed, item) {
     shown++;
   });
   if (run.length) out += shown ? '<!--, ' + run.join(', ') + '-->' : '<!--' + run.join(', ') + '-->';
+  // box off: what is still visible gets a comment of its own (the odd parts are the comments made above)
+  if (!isConfirmed) {
+    out = out.split(/(<!--[\s\S]*?-->)/).map(function (part, i) { return part && i % 2 === 0 ? '<!--' + part + '-->' : part; }).join('');
+  }
   return out;
 }
 
@@ -2121,6 +2125,8 @@ function generateCompanionTemplate(item) {
   // (the newExpansionCollection setting), never the bare code
   if (record && (item.collection == 'WB' || item.collection == 'WR')) item.collection = 'WM';
   var recordVillage = record && hasValue(item.collection) ? (VILLAGE_NAMES[item.collection] || newExpansionCollection || String(item.collection)) : '';
+  // a critter names its own village; the newest one only when the row has none (2026-12-11)
+  var critterVillage = recordVillage || newExpansionCollection;
   var recordCode = record && hasValue(item.collection) && !VILLAGE_NAMES[item.collection] ? item.collection : '';
   // DDV-64 (N24): a sheet row with no village ("-" or blank) names the companionCollection setting, as its sentence does
   if (!record && (!hasValue(item.collection) || String(item.collection).trim() == '-')) item.collection = companionCollection;
@@ -2184,7 +2190,7 @@ function generateCompanionTemplate(item) {
       if (isCritter) {
         // DDV-60 (Q62 a): the critter sentences, moved here from the Infobox, in the wiki's order (Goose, Brown Owl)
         template += "|from=Feeding Critters";
-        template += "\n|found=in the '''" + newExpansionCollection + "''' Village<!--in '''REGION1''' area of [[%%biome%%]] all day on Sunday, Wednesday, Thursday, Friday, and Saturday / after completing the quest [[QUESTNAME]] at all times / on DAY mornings/afternoons from XXX AM to XXX PM -->";
+        template += "\n|found=in the '''" + critterVillage + "''' Village<!--in '''REGION1''' area of [[%%biome%%]] all day on Sunday, Wednesday, Thursday, Friday, and Saturday / after completing the quest [[QUESTNAME]] at all times / on DAY mornings/afternoons from XXX AM to XXX PM -->";
         template += "\n|favoriteFood=TBA<!--[[FAV1]], and [[FAV2]]-->";
         template += "\n|likedFoods=other foods that have not yet been verified<!--all other [[Gems]]--><!--[[:Category:Grains|Grains]]-->";
         template += "\n";
@@ -2194,9 +2200,9 @@ function generateCompanionTemplate(item) {
       //template += '\n|from=Premium Shop';
       //template += '\n|bundleName=XXX_COMPANIONNAME_XXX (Bundle){{!}}XXX_COMPANIONNAME_XXX';
       //template += '\n|bundlePrice=XXX_BUNDLEPRICE_XXX';
-      // DDV-60 (Q62 a): a critter's critterCollection is the newest-village setting, as its found sentence (Q52 b);
+      // DDV-60 (Q62 a): a critter's critterCollection names the same village as its found sentence;
       // it was in the Infobox, which made two critterCollection lines
-      template += isCritter ? '|critterCollection=' + newExpansionCollection : '|critterCollection=%%collection%%';
+      template += isCritter ? '|critterCollection=' + critterVillage : '|critterCollection=%%collection%%';
       template += `\n|hangout=<!--${gatheringLink}-->`;
       // DDV-60 (B1): one comment (was <!--()--><!--three <!--(3)-->); DDV-60 (Q62 a): here, not in the Infobox
       if (isCritter) template += "\n|numFeedings=" + (hasValue(item.numFeedings) ? "<!--(%%numFeedings%%)-->" : "<!--three (3)-->");
