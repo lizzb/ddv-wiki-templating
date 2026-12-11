@@ -3816,7 +3816,17 @@ function parseItemSourceOnce(item) {
 
   // ===== Quest =====
   if (isQuestItem(item)) {
-    const string = item.source;
+    // A source that names the pouch the item is collected from (DDV-81): the quest form with a prefix.
+    //   Pouch: <pouch name> - <quest form> [- limit 1 | - unlocks recipe] [- <how the pouch is found, free text>]
+    //   Pouch: Pirate's Basics - Captain Jack Sparrow friendship quest (Bring Me That Horizon) (during)
+    //   Pouch: Confectioner's Wardrobe Pouch - Megara story quest (A Piece of Cake) (during) - from the mining icon/Riddle of the Rock
+    // "<character> friendship quest (<quest>)" is the quest form with no level; with a level it stays "<character> Level N quest (<quest>)".
+    // The how-found text may not hold a bracket "(".
+    const pouchMatch = String(item.source).match(/^Pouch:\s*(?<pouch>[^\n]+?)\s+-\s+(?<rest>[^\n]*(?:\n[\s\S]*)?)$/);
+    item.pouch = pouchMatch ? pouchMatch.groups.pouch.trim() : '';
+    item.pouchHowFound = '';
+    item.friendshipQuest = false;
+    const string = pouchMatch ? pouchMatch.groups.rest : item.source;
 
     /*
     // Regex breakdown: (outdated regex/details, but nice comment format)
@@ -3852,7 +3862,7 @@ function parseItemSourceOnce(item) {
     //const regex = /^\d*\s*(?:(?:[A-Za-z]+\s+)*?(?:after|during|for)\s+)?(?<character>.+?)\s+(?:Level\s+(?<levelNum>\d+)|(?<questType>story))\s*(?:quest)?\s+\((?<quest>[^)]+)\)(?:\s*\((?:(?<qty>\d+)\s+)?(?:(?<actionVerb>crafted|given|found|made)\s+)?(?<whenParen>[^)]+?)\))?(?:\s*\("(?<quote>[^"]+)"\))?(?:\s*-\s*(?<tailHyphen>[^(\n]+))?/i;
     
     // B26: "Aladdin Realm quest (Monkey Business) (during)" and "Hercules quest - Realm - Speedrun Crash Course" too
-    const regex = /^\d*\s*(?:(?:[A-Za-z]+\s+)*?(?:after|during|for)\s+)?(?<character>.+?)\s+(?:Level\s+(?<levelNum>\d+)|(?<questType>story|realm))\s*(?:quest)?\s+\((?<quest>[^)]+)\)(?<tail>.*)$/i;
+    const regex = /^\d*\s*(?:(?:[A-Za-z]+\s+)*?(?:after|during|for)\s+)?(?<character>.+?)\s+(?:Level\s+(?<levelNum>\d+)|(?<questType>story|realm|friendship))\s*(?:quest)?\s+\((?<quest>[^)]+)\)(?<tail>.*)$/i;
     const dashRealm = string.match(/^(?<character>.+?)\s+quest\s*-\s*(?<questType>Realm)\s*-\s*(?<quest>[^(\n]+?)\s*(?<tail>\(.*)?$/i);
     // DDV-50: "Crafting after Tigger Quest (A Honey of a Problem)": a quest with no level and no story/realm word (also the
     // first line of a source that goes on to a second line, which the main pattern does not cross)
@@ -3860,7 +3870,11 @@ function parseItemSourceOnce(item) {
     // DDV-53: "Crafting after Lady Quest 2/3 (Life's a (Meat)Ball) (reward) -- ..." and "Lady quest 3/3 (A Curious Dish) -- ...":
     // a quest that is step N of M, with brackets allowed inside the quest name. What follows the name is the sheet's note, not a timing.
     const stepQuest = string.match(/^(?:Crafting after\s+)?(?<character>[^()\n\/]+?)\s+quest\s+\d+\/\d+\s+\((?<quest>(?:[^()\n]|\([^()\n]*\))+)\)/im);
-    const match = string.match(regex) || dashRealm || afterQuest || stepQuest;
+    // DDV-81: the word "friendship" as the quest kind is read for clothing and for a named pouch only; a furniture source
+    // that already says "<character> friendship quest (...)" stays a parse failure, as before
+    let mainMatch = string.match(regex);
+    if (mainMatch && /^friendship$/i.test(mainMatch.groups.questType || '') && !(item.pouch || item.itemType == 'Clothing')) mainMatch = null;
+    const match = mainMatch || dashRealm || afterQuest || stepQuest;
 
     if (match) {
 
@@ -3877,6 +3891,7 @@ function parseItemSourceOnce(item) {
       item.character = character ? character.trim().replace(/^Crafting\s*(?:\(Quest\))?\s*(?:--?|,)\s*/i, '').replace(/^(?:(?:also|crafted|given|place)\s+)*during\s+/i, '') : "";
       item.level = levelNum || "";
       item.questType = questType ? capitalize(questType.toLowerCase()) : ""; // Story or Realm
+      if (item.questType == 'Friendship') { item.questType = ''; item.friendshipQuest = true; } // DDV-81: no level, and never |realm=Friendship
       item.quest = quest ? quest.trim() : "";
       item.questStep = match === stepQuest; // DDV-53
 
@@ -3940,6 +3955,13 @@ function parseItemSourceOnce(item) {
         } else if (hyphenText.match(/^unlocks/i)) {
           item.whenCollected = hyphenText;
         }
+      }
+      if (item.pouch) { // every " - " part after the quest: limit, unlocks, or how the pouch is found
+        tail.split(/\s+-\s+/).slice(1).map(t => t.trim().replace(/\s*\(.*$/, '')).filter(Boolean).forEach(t => {
+          if (/^limit/i.test(t)) item.maxLimit = t;
+          else if (/^unlocks/i.test(t)) item.whenCollected = t;
+          else item.pouchHowFound = t;
+        });
       }
     }
     if (showItemDebug) {
@@ -4594,7 +4616,18 @@ After progressing through the [[Eeyore#Quests|Eeyore]] story quest [[Chapter 5: 
         else if (!item.questType && item.level) {
           inlineQuestLink = `[[${item.character}#Friendship Quests|${item.character} Level ${item.level} Friendship]] quest [[${item.quest}]]`;
         }
+        else if (!item.questType && item.friendshipQuest) { // DDV-81: "<character> friendship quest (<quest>)", no level
+          inlineQuestLink = `[[${item.character}#Friendship Quests|${item.character}]] friendship quest [[${item.quest}]]`;
+        }
       }
+
+      // DDV-81 (Q133 a): collected from a named pouch. "item pouch" is added when the name does not end in "Pouch";
+      // a pair (shoes, pants, ...) gets "They are" from the pair rule further down. The words after "which is" stay a comment.
+      if (item.pouch && !item.questParseFailed && item.character && item.quest) {
+        const howFound = (item.pouchHowFound || 'given by [[CHARACTER]] / found ...').replace(/-{2,}/g, '-');
+        const pouchWords = /pouch$/i.test(item.pouch) ? '' : 'the item pouch ';
+        itemSource = `It is collected by opening ${pouchWords}[[${item.pouch}]], which is <!--${howFound}--> during the ${inlineQuestLink}.`;
+      } else
 
 
       itemSource = `It is ${clothingObtainTextInline} during the ${inlineQuestLink}.`;
