@@ -4585,9 +4585,16 @@ After progressing through the [[Eeyore#Quests|Eeyore]] story quest [[Chapter 5: 
 
       let inlineQuestLink = `[[${item.character}#Quests|${item.character}]] quest [[${item.quest}]]`;
 
-      // TODO - account for story quest vs friendship quest
-      // if Story quest --> inlineQuestLink = `[[${item.character}#Quests|${item.character}]] story quest [[${item.quest}]]`;
-      // if friendship quest --> inlineQuestLink = `[[${item.character}#Quests|${item.character}]] Level ${item.level} friendship quest [[${item.quest}]]`;
+      // story quest and friendship quest with a level link to their own section of the character page;
+      // a quest with neither word nor level is left as it was (the engine cannot tell what kind it is)
+      if (!item.questParseFailed && item.character && item.quest) {
+        if (capitalize(item.questType || '') == 'Story') {
+          inlineQuestLink = `[[${item.character}#Story Quests|${item.character}]] story quest [[${item.quest}]]`;
+        }
+        else if (!item.questType && item.level) {
+          inlineQuestLink = `[[${item.character}#Friendship Quests|${item.character} Level ${item.level} Friendship]] quest [[${item.quest}]]`;
+        }
+      }
 
 
       itemSource = `It is ${clothingObtainTextInline} during the ${inlineQuestLink}.`;
