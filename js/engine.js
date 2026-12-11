@@ -364,277 +364,132 @@ var MEAL_CATEGORY_PLURAL = { 'Appetizer': 'Appetizers', 'Entrée': 'Entrées', '
 
 
 
-function determineCharacterFromDreamStyle(itemName) {
-  var charName = 'TODO_CHARACTERNAME';
-  var characters = [
-    'Aladdin',
-    'Jafar',
-    'Jasmine',
-    'Alice',
-    'Cheshire Cat',
-    'Belle',
-    'Gaston',
-    'Beast',
-    'The Beast',
-    'Merida',
-    'Cinderella',
-    'Godmother',
-    'Forgotten',
-    'Mirabel',
-    'Anna',
-    'Elsa',
-    'Kristoff',
-    'Olaf',
-    'Hades',
-    'Joy',
-    'Sadness',
-    'Stitch',
-    'Daisy',
-    'Donald',
-    'Goof',
-    'Goofy',
-    'Mickey',
-    'Minnie',
-    'Scrooge',
-    'Maui',
-    'Moana',
-    'Mike',
-    'Mike Wazowski',
-    'Sulley',
-    'Mulan',
-    'Mushu',
-    'Oswald',
-    'Peter Pan',
-    'Tinker Bell',
-    'Remy',
-    'Aurora',
-    'Maleficent',
-    'Flynn',
-    'Gothel',
-    'Rapunzel',
-    'Nala',
-    'Pumbaa',
-    'Scar',
-    'Simba',
-    'Timon',
-    'Ariel',
-    'Eric',
-    'Ursula',
-    'Vanessa',
-    'Tiana',
-    'Merlin',
-    'Jack',
-    'Skellington',
-    'Sally',
-    'Buzz',
-    'Lightyear',
-    'Woody',
-    'Eeyore',
-    'Piglet',
-    'Tigger',
-    'Winnie the Pooh',
-    'EVE',
-    'WALL-E',
-    'Ralph',
-    'Vanellope',
-    'Snow White', // CR07: were missing
-    'Cruella',
-  ];
+// DDV-87: every villager with a page on the wiki, by universe (both as Template:NavboxCharacter names them), and
+// Vanessa, whose dream style is listed under her own name. `also` holds the other forms a dream style's name uses for a character (a trailing * stands for any ending: Goofini).
+// A new villager needs one line here and nothing else.
+var CHARACTERS = [
+  { universe: 'Aladdin', names: ['Aladdin', 'Jafar', 'Jasmine'] },
+  { universe: 'Alice in Wonderland', names: ['Alice', 'Cheshire Cat'] },
+  { universe: 'Atlantis', names: ['Milo'] },
+  { universe: 'Beauty and the Beast', names: ['Belle', 'Cogsworth', 'Gaston', 'Lumiere', 'The Beast'], also: { 'The Beast': ['Beast'] } },
+  { universe: 'Brave', names: ['Merida'] },
+  { universe: 'Cinderella', names: ['Cinderella', 'The Fairy Godmother'], also: { 'The Fairy Godmother': ['Fairy Godmother', 'Godmother'] } },
+  { universe: 'Dreamlight Valley', names: ['The Forgotten', 'The Lorekeeper'], also: { 'The Forgotten': ['Forgotten'], 'The Lorekeeper': ['Lorekeeper'] } },
+  { universe: 'Encanto', names: ['Mirabel'] },
+  { universe: 'Frozen', names: ['Anna', 'Elsa', 'Kristoff', 'Olaf'] },
+  { universe: 'Hercules', names: ['Hades', 'Hercules', 'Megara', 'Phil'] },
+  { universe: 'Inside Out', names: ['Joy', 'Sadness'] },
+  { universe: 'Lady and the Tramp', names: ['Lady', 'Tramp'] },
+  { universe: 'Lilo & Stitch', names: ['Lilo', 'Stitch'] },
+  { universe: 'Mickey & Friends', names: ['Daisy', 'Donald Duck', 'Goofy', 'Mickey Mouse', 'Minnie Mouse', 'Scrooge McDuck'],
+    also: { 'Donald Duck': ['Donald'], 'Goofy': ['Goof*'], 'Mickey Mouse': ['Mickey'], 'Minnie Mouse': ['Minnie'], 'Scrooge McDuck': ['Scrooge'] } },
+  { universe: 'Moana', names: ['Maui', 'Moana'] },
+  { universe: 'Monsters, Inc.', names: ['Mike Wazowski', 'Sulley'], also: { 'Mike Wazowski': ['Mike'] } },
+  { universe: 'Mulan', names: ['Mulan', 'Mushu'] },
+  { universe: 'One Hundred and One Dalmatians', names: ['Cruella'] },
+  { universe: 'Oswald the Lucky Rabbit', names: ['Oswald'] },
+  { universe: 'Peter Pan', names: ['Captain Hook', 'Peter Pan', 'Tinker Bell', 'Wendy'], also: { 'Captain Hook': ['Hook'] } },
+  { universe: 'Pirates of the Caribbean', names: ['Captain Jack Sparrow'], also: { 'Captain Jack Sparrow': ['Jack Sparrow', 'Sparrow', 'Jack'] } },
+  { universe: 'Pocahontas', names: ['Pocahontas'] },
+  { universe: 'Ratatouille', names: ['Remy'] },
+  { universe: 'Sleeping Beauty', names: ['Aurora', 'Maleficent'] },
+  { universe: 'Snow White', names: ['Snow White'] },
+  { universe: 'Tangled', names: ['Flynn', 'Mother Gothel', 'Rapunzel'], also: { 'Mother Gothel': ['Gothel'] } },
+  { universe: 'The Lion King', names: ['Nala', 'Pumbaa', 'Scar', 'Simba', 'Timon'] },
+  { universe: 'The Little Mermaid', names: ['Ariel', 'Prince Eric', 'Ursula', 'Vanessa'], also: { 'Prince Eric': ['Eric'] } },
+  { universe: 'The Princess and the Frog', names: ['Tiana'] },
+  { universe: 'The Sword in the Stone', names: ['Merlin'] },
+  { universe: "Tim Burton's The Nightmare Before Christmas", names: ['Jack Skellington', 'Oogie Boogie', 'Sally'], also: { 'Jack Skellington': ['Skellington', 'Jack'] } },
+  { universe: 'Toy Story', names: ['Buzz Lightyear', 'Woody'], also: { 'Buzz Lightyear': ['Buzz', 'Lightyear'] } },
+  { universe: 'WALL-E', names: ['EVE', 'WALL-E'] },
+  { universe: 'Winnie the Pooh', names: ['Eeyore', 'Piglet', 'Tigger', 'Winnie the Pooh'], also: { 'Winnie the Pooh': ['Winnie', 'Pooh'] } },
+  { universe: 'Wreck-It Ralph', names: ['Ralph', 'Vanellope'] }
+];
 
-  for (let i = 0; i < characters.length; i++) {
-    if (itemName.includes(characters[i])) {
-      //character determined, but may be a shortened form of name
-      charName = characters[i];
-    }
-  }
-
-  switch (charName) {
-  case 'Scrooge':
-    charName = 'Scrooge McDuck';
-    break;
-  case 'Godmother':
-    charName = 'The Fairy Godmother';
-    break;
-  case 'Beast':
-    charName = 'The Beast';
-    break;
-  case 'Minnie':
-    charName = 'Minnie Mouse';
-    break;
-  case 'Mickey':
-    charName = 'Mickey Mouse';
-    break;
-  case 'Forgotten':
-    charName = 'The Forgotten';
-    break;
-  case 'Donald':
-    charName = 'Donald Duck';
-    break;
-  case 'Goof': // TODO - if "goof" is included, thats sufficient for assuming it is goofy (e.g. "goofini")
-    charName = 'Goofy';
-    break;
-  case 'Mike':
-    charName = 'Mike Wazowski';
-    break;
-  case 'Gothel':
-    charName = 'Mother Gothel';
-    break;
-  case 'Eric':
-    charName = 'Prince Eric';
-    break;
-  case 'Jack':
-    charName = 'Jack Skellington';
-    break;
-  case 'Buzz':
-  case 'Lightyear': // CR07: "Buzz Lightyear ..." matches Lightyear last
-    charName = 'Buzz Lightyear';
-    break;
-  case 'Skellington': // CR07: "Jack Skellington ..." matches Skellington last
-    charName = 'Jack Skellington';
-    break;
-  default: {
-      break;
-    }
-  }
-  return charName;
+// Each character as { name, universe, forms }
+function characterList() {
+  var list = [];
+  CHARACTERS.forEach(function (u) {
+    u.names.forEach(function (n) { list.push({ name: n, universe: u.universe, forms: [n].concat((u.also && u.also[n]) || []) }); });
+  });
+  return list;
 }
 
-// charName is a proper name from determineCharacterFromDreamStyle
-function getCharacterUniverse(charName) {
-  var universe = 'TODO_UNIVERSE';
+// The characters whose name stands in the text as whole words (upper and lower case count: EVE, not Eve), each with how
+// often. Where one form lies inside another (Beast in The Beast, Jack in Jack Skellington) only the longer one counts.
+function charactersInText(text) {
+  var hits = [];
+  characterList().forEach(function (c) {
+    c.forms.forEach(function (form) {
+      var re = new RegExp('(^|[^A-Za-z])(' + form.replace('*', '').replace(/[-.]/g, '\\$&') + (form.slice(-1) == '*' ? '[a-z]*' : '') + ')(?![A-Za-z])', 'g'), m;
+      while ((m = re.exec(text))) {
+        hits.push({ c: c, from: m.index + m[1].length, to: m.index + m[0].length });
+        re.lastIndex = m.index + m[0].length;
+      }
+    });
+  });
+  var found = [];
+  hits.forEach(function (h) {
+    if (hits.some(function (o) { return o.from <= h.from && o.to >= h.to && o.to - o.from > h.to - h.from; })) return;
+    var f = found.filter(function (x) { return x.name == h.c.name; })[0];
+    if (f) f.count++; else found.push({ name: h.c.name, universe: h.c.universe, count: 1 });
+  });
+  return found.sort(function (a, b) { return b.count - a.count; });
+}
 
-  switch (charName) {
-  case 'Aladdin':
-  case 'Jafar':
-  case 'Jasmine':
-    universe = 'Aladdin';
-    break;
-  case 'Alice':
-  case 'Cheshire Cat':
-    universe = 'Alice in Wonderland';
-    break;
-  case 'Belle':
-  case 'Gaston':
-  case 'The Beast':
-    universe = 'Beauty and the Beast';
-    break;
-  case 'Merida':
-    universe = 'Brave';
-    break;
-  case 'Cinderella':
-  case 'The Fairy Godmother':
-    universe = 'Cinderella';
-    break;
-  case 'The Forgotten':
-    universe = 'TODO_UNIVERSE';
-    break;
-  case 'Mirabel':
-    universe = 'Encanto';
-    break;
-  case 'Anna':
-  case 'Elsa':
-  case 'Kristoff':
-  case 'Olaf':
-    universe = 'Frozen';
-    break;
-  case 'Hades':
-    universe = 'Hercules';
-    break;
-  case 'Joy':
-  case 'Sadness':
-    universe = 'Inside Out';
-    break;
-  case 'Stitch':
-    universe = 'Lilo & Stitch'; // CR07: was 'Lilo & Stich'
-    break;
-  case 'Daisy':
-  case 'Donald Duck':
-  case 'Goofy':
-  case 'Mickey Mouse':
-  case 'Minnie Mouse':
-  case 'Scrooge McDuck':
-    universe = 'Mickey & Friends';
-    break;
-  case 'Maui':
-  case 'Moana':
-    universe = 'Moana';
-    break;
-  case 'Mike Wazowski':
-  case 'Sulley':
-    universe = 'Monsters, Inc.';
-    break;
-  case 'Mulan':
-  case 'Mushu':
-    universe = 'Mulan';
-    break;
-  case 'Oswald':
-    universe = 'Oswald the Lucky Rabbit';
-    break;
-  case 'Peter Pan':
-  case 'Tinker Bell':
-    universe = 'Peter Pan';
-    break;
-  case 'Remy':
-    universe = 'Ratatouille';
-    break;
-  case 'Aurora':
-  case 'Maleficent':
-    universe = 'Sleeping Beauty'; // CR07: was 'Beauty'
-    break;
-  case 'Flynn':
-  case 'Mother Gothel':
-  case 'Rapunzel':
-    universe = 'Tangled';
-    break;
-  case 'Nala':
-  case 'Pumbaa':
-  case 'Scar':
-  case 'Simba':
-  case 'Timon':
-    universe = 'The Lion King';
-    break;
-  case 'Ariel':
-  case 'Prince Eric':
-  case 'Ursula':
-  case 'Vanessa':
-    universe = 'The Little Mermaid';
-    break;
-  case 'Tiana':
-    universe = 'The Princess and the Frog'; // CR07: the wiki's names
-    break;
-  case 'Merlin':
-    universe = 'The Sword in the Stone';
-    break;
-  case 'Snow White':
-    universe = 'Snow White';
-    break;
-  case 'Cruella':
-    universe = 'One Hundred and One Dalmatians';
-    break;
-  case 'Jack Skellington':
-  case 'Sally':
-    universe = "Tim Burton's The Nightmare Before Christmas";
-    break;
-  case 'Buzz Lightyear':
-  case 'Woody':
-    universe = 'Toy Story';
-    break;
-  case 'EVE':
-  case 'WALL-E':
-    universe = 'WALL-E';
-    break;
-  case 'Eeyore':
-  case 'Piglet':
-  case 'Tigger':
-  case 'Winnie the Pooh':
-    universe = 'Winnie the Pooh';
-    break;
-  case 'Ralph':
-  case 'Vanellope':
-    universe = 'Wreck-It Ralph';
-    break;
+// Number of letters to change, add or drop to turn a into b
+function editDistance(a, b) {
+  var row = [], i, j;
+  for (j = 0; j <= b.length; j++) row[j] = j;
+  for (i = 1; i <= a.length; i++) {
+    var diagonal = row[0];
+    row[0] = i;
+    for (j = 1; j <= b.length; j++) {
+      var above = row[j];
+      row[j] = Math.min(above + 1, row[j - 1] + 1, diagonal + (a[i - 1] == b[j - 1] ? 0 : 1));
+      diagonal = above;
+    }
   }
-  return universe;
+  return row[b.length];
+}
+
+// DDV-87: the character a dream style belongs to: { name, universe, likely }.
+// - One character in the item's name: that one.
+// - Several it could be ("Jack"): the one the row itself points to (its universe, or its Subgroup text); if that leaves
+//   more than one, none is chosen.
+// - None: TODO_CHARACTERNAME / TODO_UNIVERSE. `likely` then lists the candidates, best first: the names in the row's
+//   Subgroup text, close spellings, the characters of the row's universe. They are for the editor to check, so they
+//   only ever go into a comment.
+function dreamStyleCharacter(item) {
+  var name = String(item.name || '');
+  var rowUniverse = stripHTMLComments(String(item.universe || '')).trim();
+  var inName = charactersInText(name);
+  var inSubgroup = charactersInText(String(item.Subgroup || '').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[!_]/g, ' '));
+  var isIn = function (list) { return function (c) { return list.some(function (x) { return x.name == c.name; }); }; };
+  if (inName.length > 1) {
+    var pointed = inName.filter(function (c) { return c.universe == rowUniverse; });
+    if (pointed.length != 1) pointed = inName.filter(isIn(inSubgroup));
+    if (pointed.length == 1) inName = pointed;
+  }
+  if (inName.length == 1) return { name: inName[0].name, universe: inName[0].universe, likely: [] };
+
+  var likely = inName.slice();
+  var add = function (c) { if (!isIn(likely)(c)) likely.push(c); };
+  inSubgroup.forEach(add);
+  if (!inName.length) {
+    var words = name.split(/[^A-Za-z-]+/).filter(function (w) { return w.length >= 5; });
+    characterList().forEach(function (c) {
+      if (c.forms.some(function (f) { return words.some(function (w) { return f.length >= 5 && editDistance(w.toLowerCase(), f.toLowerCase()) <= (f.length >= 8 ? 2 : 1); }); })) add(c);
+    });
+    if (!likely.length) characterList().forEach(function (c) { if (c.universe == rowUniverse) add(c); });
+  }
+  return { name: 'TODO_CHARACTERNAME', universe: 'TODO_UNIVERSE', likely: likely };
+}
+
+// The note with the candidates, for the editor: "<!--likely: Buzz Lightyear (Toy Story)?-->"; '' when there are none
+function likelyCharactersNote(character) {
+  if (!character.likely.length) return '';
+  return '<!--likely: ' + character.likely.map(function (c) { return c.name + ' (' + c.universe + ')?'; }).join(' ') + '-->';
 }
 
 // tagName: the item tag the game gives that star path's items (empty: none known); a list when the tag is
@@ -665,6 +520,7 @@ const starpathsObject = {
   "Godly Glamor": { "tokenName": 'lightningtoken', "sheetLocationVal": 'starpath - godly', tagName: 'Godly Glamor' },
   "Pop City": { "tokenName": 'neontoken', "sheetLocationVal": 'starpath - popcity', tagName: 'Pop City' },
   "Haunting Elegance": { "tokenName": 'pumpkintoken', "sheetLocationVal": 'starpath - haunting', tagName: 'Haunting Elegance' },
+  "Holiday Vacay": { "tokenName": 'sanddollartoken', "sheetLocationVal": 'starpath - vacay', tagName: 'Holiday Vacay' }, // DDV-87
 };
 
 // DDV-35: tags the wiki never shows although they are not a star path's tag
@@ -2135,7 +1991,7 @@ function generateFlowerTemplate(item) {
 // DDV-59: a companion record (as opposed to a sheet row) carries its own fields: companionClass
 // (Notable / Animal), isCritter, gathering (the gathering bonus type), level2reward and
 // level2qtysuffix (the friendship level 2 reward and " (n)" for a quantity above 1). With any of
-// them the companion article is filled from them; without them (sheet rows) it is unchanged.
+// them the companion article is filled from them; a sheet row gives what it has (companionFacts).
 var COMPANION_RECORD_FIELDS = ['companionClass', 'isCritter', 'gathering', 'level2reward', 'level2qtysuffix'];
 function isCompanionRecord(item) {
   return !!item && COMPANION_RECORD_FIELDS.some(function (k) { return Object.prototype.hasOwnProperty.call(item, k); });
@@ -2182,6 +2038,62 @@ function indefiniteArticle(text) {
   return /^[aeiou]/i.test(shown) ? 'an' : 'a';
 }
 
+// DDV-87: what a companion article can say, read from the item. The game's gathering bonuses, as the wiki names them:
+var COMPANION_GATHERING = ['Digging', 'Fishing', 'Flowers', 'Foraging', 'Gardening', 'Mining', 'Snippets', 'Timebending Parts', 'Wood'];
+var COMPANION_TYPE_OPTIONS = '<!--Goose/Bee/Skunk/Sunbird/Capybara-->';
+
+// kind: 'Animal', 'Notable' or ''; gathering, level2reward, level2qty (" (5)" or ''), level5reward: '' when the item does
+// not give it. A record has a column for each. A sheet row in the Companions tab's layout has its hangout bonus where
+// furniture has the placement, and (older rows) the kind where furniture has the universe, with the universe in the
+// Subgroup column; such a kind is moved out of |universe=.
+function companionFacts(item) {
+  var text = function (v) { return hasValue(v) ? stripHTMLComments(String(v)).trim() : ''; };
+  var kindOf = function (v) { var m = /^(Animal|Notable)( Companions?)?$/i.exec(text(v)); return m ? capitalize(m[1].toLowerCase()) : ''; };
+  var kind = kindOf(item.companionClass) || kindOf(item.category);
+  if (kindOf(item.universe)) {
+    kind = kind || kindOf(item.universe);
+    item.universe = /!/.test(text(item.Subgroup)) ? '' : text(item.Subgroup).split('\n')[0].trim();
+  }
+  if (/^(TRUE|FALSE)$/i.test(text(item.tags))) item.tags = ''; // a checkbox column, not tags
+  var gathering = text(item.gathering) || text(item.hangout);
+  if (!gathering) {
+    var cell = text(item.placement).toLowerCase();
+    gathering = COMPANION_GATHERING.filter(function (g) { return g.toLowerCase() == cell; })[0] || '';
+  }
+  return { kind: kind, gathering: gathering, level2reward: text(item.level2reward),
+    level2qty: hasValue(item.level2qtysuffix) ? String(item.level2qtysuffix) : '', level5reward: text(item.level5reward) };
+}
+
+// The level 5 row: the item's own reward; without one, Companion Decor Reward, which every companion gives except a
+// notable one (each has a reward of its own: a placeholder in a comment)
+function companionLevel5Cells(facts) {
+  if (facts.level5reward && facts.level5reward != 'Companion Decor Reward')
+    return `<!--[[File:${facts.level5reward}.png| 50x50px| center]]--> || <!--[[${facts.level5reward}]]--> || <!--[[Furniture]] / [[Clothing]]-->`;
+  if (!facts.level5reward && facts.kind == 'Notable')
+    return '<!--[[File:REWARDITEM.png| 50x50px| center]]--> || <!--[[REWARDITEM]]--> || <!--[[Furniture]] / [[Clothing]]-->';
+  return '[[File:Companion Decor Reward.png| 50x50px| center]] || [[Companion Decor Reward]] || [[Furniture]]';
+}
+
+// DDV-87: the sentences of a companion article written out (see generateCompanionTemplate for when)
+function generateCompanionWrittenText(item, facts, isCritter, collectionName) {
+  // DDV-59: by companion type; notable first, then critter, star path (tier), premium bundle
+  var introLink = "[[Companions|companion]]";
+  if (facts.kind === 'Notable') introLink = "[[Companions#Notable Companions|notable companion]]";
+  else if (isCritter) introLink = "[[Companions#Critter Companions|critter companion]]";
+  else if (item.tier || item.starpath) introLink = "[[Companions#Event Companions|event companion]]";
+  else if (item.bundleName) introLink = "[[Companions#Premium Companions|premium companion]]";
+  var resources = facts.gathering ? `<!-- [[${facts.gathering}]]-->` : '<!-- [[GATHERINGBONUS]]-->';
+  var template = "\n'''%%name%%''' is " + indefiniteArticle(introLink) + " " + introLink +
+    (item.returning && item.starpath ? ' which was available during the [[' + item.starpath + ' Star Path]]' : '') + ".";
+  template += '\n\n' + (item.returning && item.starpath ? generateReturningPremiumStarPathBodyText(item) : generateBodyFromPremiumShop(item));
+  template += ' Once collected it will be added to the [[:Category:' + collectionName + ' Companions Collection|' + collectionName + ' Companions Collection]].';
+  template += `\n\nIt can be equipped using the [[Wardrobe menu]] inside the [[Inventory]], under the '''Companions''' category.`;
+  template += ` Once equipped, it will follow the Player as they move between Biomes and wander nearby.`;
+  template += ` It can collect${resources} resources near to the player, and after reaching [[friendship]] level 4 it has a chance to produce bonus${resources} resources when gathering.`;
+  template += ` Companions can also be photographed in unique poses using [[Phone#Photo Mode|Photo Mode]], or housed in a [[:Category:Companion Home|Companion Home]].`;
+  return template;
+}
+
 function generateCompanionTemplate(item) {
 
   var template = '';
@@ -2189,6 +2101,9 @@ function generateCompanionTemplate(item) {
   var isCritter = record && !!item.isCritter;
   // DDV-60: a record pasted on the page has no missingCategories list of its own
   if (!Array.isArray(item.missingCategories)) item.missingCategories = [];
+  var facts = companionFacts(item); // DDV-87
+  // DDV-87: both a star path and a premium bundle in the source: returning (the Companions tab's location says "Star Path")
+  if (/Star Path -/.test(String(item.source || '')) && isPremium(item)) item.returning = true;
   // DDV-60 (B7): a record's own village names its collection; a sheet row keeps the companionCollection setting
   // WB and WR are older codes for WM (Wishblossom Mountains); a code the engine does not know names the new village
   // (the newExpansionCollection setting), never the bare code
@@ -2204,18 +2119,20 @@ function generateCompanionTemplate(item) {
     template += '{{infobox\n';
     template += output_image(item); // template += '\n|image=%%name%%.png';
     template += output_type(item); // "\n|type=Companions"; // PLURAL Companions
-    template += "|category=<!--Animal/Notable Companions"; //output_category(item); // Animal Companions / Notable Companions
-    if (isCritter) { template += ", Critter"; }
-    template += "-->\n";
-    template += '|critterType=<!--Capybara-->\n';
+    // DDV-87: the kind of companion from the item, commented until the categories box is ticked; unknown: the two choices
+    template += '|category=' + wrapComment((facts.kind ? facts.kind + ' Companions' : 'Animal/Notable Companions') + (isCritter ? ', Critter' : ''),
+      !facts.kind || !categoriesColorsTraitsConfirmed) + '\n';
+    template += '|critterType=' + COMPANION_TYPE_OPTIONS + '\n';
     // DDV-60 (B1): output_collection comments out both the village and the line (<!--<!--...-->--> for a record); once is enough
     var collectionLine = output_collection(item);
     // output_collection comments a known village code; an unknown one is commented here the same way
     if (record && recordCode && item.collection === recordCode) item.collection = wrapComment(recordCode, !collectionConfirmed);
     if (record) collectionLine = collectionLine.replace('|collection=' + wrapComment('%%collection%%', !collectionConfirmed), '|collection=%%collection%%');
     template += collectionLine;  // Dreamlight Valley
+    // DDV-87: the item's own tags, as on other items (star path tags hidden); no line when it has none
+    if (hasValue(item.tags)) template += output_tags(item);
     template += output_universe(item);
-    template += record ? '|hangout=<!--%%gathering%%-->' : '|hangout=<!--Flowers-->';
+    template += '|hangout=<!--' + (facts.gathering || 'OPTIONS: ' + COMPANION_GATHERING.join(', ')) + '-->';
     template += '\n'+output_from(item);
 
     if (isCritter) {
@@ -2233,89 +2150,47 @@ function generateCompanionTemplate(item) {
     }
     //template += `{{infobox\n${output_image(item)}|width=225px\n|type=Character Dream Style\n|appliedto=%%appliedto%%\n|universe=%%universe%%\n${output_from(item)}}}\n`;
 
-    let infoboxHangout = `[[Foraging]] / [[Foraging#Flowers{{!}}Flowers]]`;
-    let inlineLink1 = `[[Foraging#Flowers|Flowers]] / [[Foraging]]`;
-    let inlineLink2 = `[[Foraging]]`;
-    let level4Icon = `Companion Gather Flowers Icon`;
-    let level4HangoutType = `[[Foraging|Flower Gathering Bonus]]`;
-    let level4LinkLabel = `[[Foraging|Resource Collection]]`;
-    let level2LinkLabel = `[[Ingredients|Ingredient]] / [[Foraging#Flowers|Flower]]`;
-    let level2RewardItem = `REWARDITEM`;
-    let level2RewardQty = ` (COUNT)`;
-    if (record) {
-      // DDV-59: from the record; level2qtysuffix is " (n)", or blank for a quantity of 1
-      infoboxHangout = inlineLink1 = inlineLink2 = `[[%%gathering%%]]`;
-      level4Icon = `Companion Gather %%gathering%% Icon`;
-      level4HangoutType = `[[%%gathering%%|%%gathering%% Gathering Bonus]]`;
-      // DDV-60 (B2): no gathering bonus in the record: no link (was [[|Resource Collection]], outside any comment)
-      level4LinkLabel = hasValue(item.gathering) ? `[[%%gathering%%|Resource Collection]]` : `Resource Collection`;
-      level2RewardItem = `%%level2reward%%`;
-      level2RewardQty = `%%level2qtysuffix%%`;
-    }
+    // DDV-87: the gathering bonus and the friendship rewards come from the item; a value it does not give is a
+    // placeholder in a comment (the level 2 reward's kind, e.g. ingredient or flower, is never given)
+    const gatheringLink = `[[${facts.gathering || 'GATHERINGBONUS'}]]`;
+    const gatheringName = facts.gathering || 'GATHERINGBONUS';
+    const level2RewardItem = facts.level2reward || 'REWARDITEM';
+    const level2RewardQty = facts.level2reward ? facts.level2qty : ' (COUNT)';
+    // DDV-60 (B2): no gathering bonus known: no link (was [[|Resource Collection]], outside any comment)
+    const level4LinkLabel = facts.gathering ? `[[${facts.gathering}|Resource Collection]]` : 'Resource Collection';
 
-    template += '\n{{ItemDescription';
-    template += '\n|%%name%%';
-    template += '\n|type=Companion'; // SINGULAR Companion, not plural
-    template += '\n|critterType=<!--Goose/Bee/Skunk/Sunbird/Capybara-->\n';
-    if (isCritter) {
-      // DDV-60 (Q62 a): the critter sentences, moved here from the Infobox, in the wiki's order (Goose, Brown Owl)
-      template += "|from=Feeding Critters";
-      template += "\n|found=in the '''" + newExpansionCollection + "''' Village<!--in '''REGION1''' area of [[%%biome%%]] all day on Sunday, Wednesday, Thursday, Friday, and Saturday / after completing the quest [[QUESTNAME]] at all times / on DAY mornings/afternoons from XXX AM to XXX PM -->";
-      template += "\n|favoriteFood=TBA<!--[[FAV1]], and [[FAV2]]-->";
-      template += "\n|likedFoods=other foods that have not yet been verified<!--all other [[Gems]]--><!--[[:Category:Grains|Grains]]-->";
-      template += "\n";
+    // DDV-87: one description, not two: {{ItemDescription}} writes the sentences of a companion article; only a
+    // returning star path companion, which it cannot describe, gets them written out instead (the rule
+    // generateCharacterDreamStyleTemplate states: "usually use the itemdescription, unless it is a returning starpath item")
+    if (item.returning) {
+      template += generateCompanionWrittenText(item, facts, isCritter, recordVillage || companionCollection);
     } else {
-      template += output_from(item);
+      template += '\n{{ItemDescription';
+      template += '\n|%%name%%';
+      template += '\n|type=Companion'; // SINGULAR Companion, not plural
+      template += '\n|critterType=' + COMPANION_TYPE_OPTIONS + '\n';
+      if (isCritter) {
+        // DDV-60 (Q62 a): the critter sentences, moved here from the Infobox, in the wiki's order (Goose, Brown Owl)
+        template += "|from=Feeding Critters";
+        template += "\n|found=in the '''" + newExpansionCollection + "''' Village<!--in '''REGION1''' area of [[%%biome%%]] all day on Sunday, Wednesday, Thursday, Friday, and Saturday / after completing the quest [[QUESTNAME]] at all times / on DAY mornings/afternoons from XXX AM to XXX PM -->";
+        template += "\n|favoriteFood=TBA<!--[[FAV1]], and [[FAV2]]-->";
+        template += "\n|likedFoods=other foods that have not yet been verified<!--all other [[Gems]]--><!--[[:Category:Grains|Grains]]-->";
+        template += "\n";
+      } else {
+        template += output_from(item);
+      }
+      //template += '\n|from=Premium Shop';
+      //template += '\n|bundleName=XXX_COMPANIONNAME_XXX (Bundle){{!}}XXX_COMPANIONNAME_XXX';
+      //template += '\n|bundlePrice=XXX_BUNDLEPRICE_XXX';
+      // DDV-60 (Q62 a): a critter's critterCollection is the newest-village setting, as its found sentence (Q52 b);
+      // it was in the Infobox, which made two critterCollection lines
+      template += isCritter ? '|critterCollection=' + newExpansionCollection : '|critterCollection=%%collection%%';
+      template += `\n|hangout=<!--${gatheringLink}-->`;
+      // DDV-60 (B1): one comment (was <!--()--><!--three <!--(3)-->); DDV-60 (Q62 a): here, not in the Infobox
+      if (isCritter) template += "\n|numFeedings=" + (hasValue(item.numFeedings) ? "<!--(%%numFeedings%%)-->" : "<!--three (3)-->");
+      template += '\n}}';
+
     }
-    //template += '\n|from=Premium Shop';
-    //template += '\n|bundleName=XXX_COMPANIONNAME_XXX (Bundle){{!}}XXX_COMPANIONNAME_XXX';
-    //template += '\n|bundlePrice=XXX_BUNDLEPRICE_XXX';
-    // DDV-60 (Q62 a): a critter's critterCollection is the newest-village setting, as its found sentence (Q52 b);
-    // it was in the Infobox, which made two critterCollection lines
-    template += isCritter ? '|critterCollection=' + newExpansionCollection : '|critterCollection=%%collection%%';
-    template += `\n|hangout=<!--${infoboxHangout}-->`;
-    // DDV-60 (B1): one comment (was <!--()--><!--three <!--(3)-->); DDV-60 (Q62 a): here, not in the Infobox
-    if (isCritter) template += "\n|numFeedings=" + (hasValue(item.numFeedings) ? "<!--(%%numFeedings%%)-->" : "<!--three (3)-->");
-    template += '\n}}';
-
-    // is a limited time premium [[Companions#Event Companions|event companion]]
-    // is a premium [[Companions#Premium Companions|companion]].
-    var introLink = "premium [[Companions#Event Companions|event companion]]";
-    if (record) {
-      // DDV-59: by companion type; notable first, then critter, star path (tier), premium bundle
-      if (item.companionClass === 'Notable') introLink = "[[Companions#Notable Companions|notable companion]]";
-      else if (isCritter) introLink = "[[Companions#Critter Companions|critter companion]]";
-      else if (item.tier) introLink = "[[Companions#Event Companions|event companion]]";
-      else if (item.bundleName) introLink = "[[Companions#Premium Companions|premium companion]]";
-      else introLink = "[[Companions|companion]]";
-    }
-    var introSecondary = ""; // TODO?: " which was available during the [[Pixar Fest Star Path]]";
-
-    template += '\n'+"'''%%name%%''' is " + indefiniteArticle(introLink) + " " + introLink + introSecondary + ".";
-    template += '\n\n' + generateBodyFromPremiumShop(item);
-
-    // TODO - why is the star path body text not generating??
-
-    /*
-    It was originally available to unlock and collect during the [[Pixar Fest Star Path]] event
-    using {{price|40|pixartoken|showLabel}} from the Tier 1 Premium Rewards.
-    It later returned to the [[Premium Shop]] in the [[IncrediSquirrel (Bundle)|IncrediSquirrel]] bundle
-    for {{price|2000|moonstone|showLabel}}.
-    */
-
-    var companionCollectionText = ' Once collected it will be added to the [[:Category: %%collection%% %%itemType%% Collection|%%collection%% %%itemType%% Collection]].';
-    var collectionName = recordVillage || companionCollection;
-    companionCollectionText = ' Once collected it will be added to the [[:Category:' + collectionName + ' Companions Collection|' + collectionName + ' Companions Collection]].';
-    template += companionCollectionText;
-
-    template += `\n\nIt can be equipped using the [[Wardrobe menu]] inside the [[Inventory]], under the '''Companions''' category.`;
-    template += ` Once equipped, it will follow the Player as they move between Biomes and wander nearby.`;
-    template += ` It can collect`;
-    template += `<!-- ${inlineLink1}-->`;
-    template += ` resources near to the player, and after reaching [[friendship]] level 4 it has a chance to produce bonus `;
-    template += `<!-- ${inlineLink2}-->`
-    template+= ` resources when gathering.`;
-    template += ` Companions can also be photographed in unique poses using [[Phone#Photo Mode|Photo Mode]], or housed in a [[:Category:Companion Home|Companion Home]].`;
 
     template += '\n{{cleanup|Uncomment when confirmed --';
     template += `\n==Friendship Rewards==`;
@@ -2326,13 +2201,13 @@ function generateCompanionTemplate(item) {
     template += `\n!Name`;
     template += `\n!Type`;
     template += `\n|-`;
-    template += `\n|[[File:Friendship_2.png|32px|center|link=Friendship]] || <!--[[File:${level2RewardItem}.png| 50x50px| center]]--> || <!--[[${level2RewardItem}]]${level2RewardQty}--> || <!--${level2LinkLabel}-->`;
+    template += `\n|[[File:Friendship_2.png|32px|center|link=Friendship]] || <!--[[File:${level2RewardItem}.png| 50x50px| center]]--> || <!--[[${level2RewardItem}]]${level2RewardQty}--> || <!--[[Ingredients|Ingredient]] / [[Foraging#Flowers|Flower]]-->`;
     template += `\n|-`;
     template += `\n|[[File:Friendship_3.png|32px|center|link=Friendship]] || [[File:Companion Inventory Bonus Icon.png| 50x50px| center]] || [[Inventory|Inventory Increase]] (+4) || [[Inventory]]`;
     template += `\n|-`;
-    template += `\n|[[File:Friendship_4.png|32px|center|link=Friendship]] || <!--[[File:${level4Icon}.png| 50x50px| center]]--> || <!--${level4HangoutType}--> || ${level4LinkLabel}`;
+    template += `\n|[[File:Friendship_4.png|32px|center|link=Friendship]] || <!--[[File:Companion Gather ${gatheringName} Icon.png| 50x50px| center]]--> || <!--[[${gatheringName}|${gatheringName} Gathering Bonus]]--> || ${level4LinkLabel}`;
     template += `\n|-`;
-    template += `\n|[[File:Friendship_5.png|32px|center|link=Friendship]] || [[File:Companion Decor Reward.png| 50x50px| center]] || [[Companion Decor Reward]] || [[Furniture]]`;
+    template += `\n|[[File:Friendship_5.png|32px|center|link=Friendship]] || ` + companionLevel5Cells(facts);
     template += `\n|}`;
     template += `\n}}`;
 
@@ -3127,6 +3002,9 @@ function output_collection(item) {
     item.missingCategories.push('[[Category: Missing Collection]]');
     item.missingCategories.push('[[Category: Missing Icon]]');
   }
+
+  // DDV-87: "Accessory" in the sheet is the item's kind, not a collection; none, also while the box is off
+  if (item.collection == 'Accessory') item.collection = 'none';
 
   // TODO - think calling this at wrong time, some values entering are <!--Dreamlight Valley-->
   // the switch below writes item.collection itself (objects are passed by reference), so later functions see the new value
@@ -4893,10 +4771,16 @@ function output_collectionStatus(item) {
 
 
   if (isAccessory(item)) {
-    collectionText = " Once collected it will not be added to the [[:Category:Untracked Clothing Sets Collection|Clothing Sets Collection]].";
+    collectionText = notAddedToClothingSets(item);
   }
 
   return collectionText;
+}
+
+// DDV-87: accessories and gliders are in no collection; the sentence waits for the collection box in a comment, except on
+// a returning item (its collection is known, see output_collectionStatus)
+function notAddedToClothingSets(item) {
+  return ' ' + wrapComment('Once collected it will not be added to the [[:Category:Untracked Clothing Sets Collection|Clothing Sets Collection]].', !(collectionConfirmed || item.returning));
 }
 
 // DDV-68: the store column of an item sold in Scrooge's Store (any village, with or without a condition)
@@ -4954,12 +4838,17 @@ function output_itemUsage(item) {
         output += '';
       }
 
-      // TODO - in case !categoriesColorsTraitsConfirmed (eventually needs its own variable for size/placement/surfacearea/environment), this text should be wrapped with comment until confirmed
-      if (item.environment == 'outdooronly' && item.placement == 'water' ) {
-        output += ', and it can only be placed outdoors on water.';
-      }
-      else if (item.environment == 'outdooronly') {
-        output += ', and it can only be placed outdoors.';
+      var itemUseBody = item.itemUseBody; // set in output_itemIntro - super hacky of me
+      if (item.environment == 'outdooronly') {
+        var outdoors = ', and it can only be placed outdoors' + (item.placement == 'water' ? ' on water' : '');
+        if (placementConfirmed) {
+          output += outdoors + '.';
+        } else {
+          // DDV-87: commented out with |environment= until the size/placement box is ticked; the full stop stays
+          // outside. The filler list (item.itemUseBody) has the same words for an item not known to be outdoors.
+          output = output.replace(/\.$/, '') + wrapComment(outdoors, true);
+          itemUseBody = itemUseBody.replace('<!--, and it can only be placed outdoors.-->', '');
+        }
       }
 
       if (item.functions && item.functions.includes('Table - ')) {
@@ -4985,12 +4874,10 @@ function output_itemUsage(item) {
     // add a period at end if doesnt exist
     if (output.charAt(output.length - 1) != '.') output += '.';
 
-    output += item.itemUseBody; // set in output_itemIntro - super hacky of me
+    output += itemUseBody;
   }
 
   // janky - create full sentence with environment
-  // TODO - in case !categoriesColorsTraitsConfirmed (eventually needs its own variable for size/placement/surfacearea/environment), this text should be wrapped with comment until confirmed
-
   output = output.replace(', and it can only be placed outdoors\.\,', ', it can only be placed outdoors, ');
 
 
@@ -5316,10 +5203,11 @@ if (item.itemType == 'Furniture' || item.itemType == 'Crafted Furniture') {
 
   
   if (isCharacterDreamStyle(item)) {
-    var charProperName = determineCharacterFromDreamStyle(item.name);
-    var uni = getCharacterUniverse(charProperName);
+    var character = dreamStyleCharacter(item); // DDV-87
+    var charProperName = character.name;
+    var uni = character.universe;
 
-    itemUseIntro = ` that can be applied to the [[Dream Styles#${uni}|${uni}]] Character [[${charProperName}]].`;
+    itemUseIntro = ` that can be applied to the [[Dream Styles#${uni}|${uni}]] Character [[${charProperName}]]` + likelyCharactersNote(character) + '.';
     // CR06 (B07): the clothing intro above ends with a full stop; this clause continues that sentence
     output = output.replace(/\.$/, '') + itemUseIntro;
   }
@@ -5757,25 +5645,28 @@ function generateEnvironmentTemplate(item) {
 }
 
 // T02, as on Mythical Cloud Glider: no color, traits, universe or collection of its own; the navbox
-// goes with the universe in brackets ("none (Hercules)"), else with the other gliders
+// goes with the universe in brackets ("none (Hercules)"), else with the other gliders.
+// DDV-87: each value waits for its box in a comment, as on other items ("none" where the row gives no value), and so
+// does the collection sentence: <!--Once collected it will not be added to ...-->
 function generateGliderTemplate(item) {
   var src = itemFromAndSource(item);
-  var tags = 'Gliders';
-  if (item.tags) {
-    applyConfirmationWrap(item, item.tags, tagsConfirmed, 'Tags'); // the Missing Tags category
-    tags = commentOutStarPathTags(item.tags, tagsConfirmed, item); // DDV-35
-  }
-  var t = '{{infobox\n|image=' + item.name + '.png\n|type=Clothing\n|category=Gliders\n|color=none\n|tags=' + tags +
-    '\n|collection=none\n|traits=none\n|universe=none\n';
+  var grouped = inferredUniverse(item);
+  // a universe cell that only says "Gliders" is the kind of item, not a universe
+  if (!hasValue(item.universe) || /^Gliders?( \(.*\))?$/.test(item.universe)) item.universe = 'none';
+  item.category = 'Gliders';
+  ['color', 'traits'].forEach(function (k) { if (!hasValue(item[k])) item[k] = 'none'; });
+  if (!hasValue(item.tags)) item.tags = 'Gliders';
+  if (!collectionConfirmed) item.missingCategories.push('[[Category: Missing Collection]]');
+  var t = '{{infobox\n|image=' + item.name + '.png\n|type=Clothing\n' + output_category(item) + output_color(item) + output_tags(item) +
+    '|collection=' + wrapComment('none', !collectionConfirmed) + '\n' + output_traits(item) + output_universe(item);
   t += src.from + '\n}}\n';
-  t += "'''" + item.name + "''' is an unthemed piece of glider [[clothing]]";
+  t += "'''" + item.name + "'''" + createUniverseLink('Clothing', item.universe) + ' piece of glider [[clothing]]';
   if (item.starpath) t += ' unlocked during the [[' + item.starpath + ' Star Path]]';
-  t += '.\n\n' + src.source + ' Once collected it will not be added to the [[:Category:Untracked Clothing Sets Collection|Clothing Sets Collection]].';
+  t += '.\n\n' + src.source + notAddedToClothingSets(item);
   t += '\n\nIt can be equipped using the [[Wardrobe menu]] inside the [[Inventory]].';
   t += output_history(item);
-  var grouped = inferredUniverse(item);
   t += '\n\n' + (grouped ? '{{NavboxClothing|' + navboxSlug(grouped) + '|disney}}' : '{{NavboxClothing|gliders|general}}');
-  return t;
+  return t + (item.missingCategories.length ? output_missingCategories(item) : '');
 }
 
 // CR06, as on Motunui Fishing Rod: the tool is read from the name
@@ -6241,14 +6132,14 @@ function generateCharacterDreamStyleTemplate(item) {
   // tODO - fix output_from(item) function, not outputting BOTH premium bunle info and star path info for returning items
 
   if (isCharacterDreamStyle(item)) {
-    var charProperName = determineCharacterFromDreamStyle(item.name);
-    item.appliedto = charProperName;
-    item.universe = getCharacterUniverse(charProperName); //getCharacterUniverse(item.appliedTo); didnt work? -- chekc item.appliedto
+    var character = dreamStyleCharacter(item); // DDV-87: from the table; candidates only as a comment
+    item.appliedto = character.name;
+    item.universe = character.universe;
 
     template = '';
     // for some reason type was populating with Dream Style not Character Dream Style -- too lazy to fix everything atm
     template +=
-    `{{infobox\n${output_image(item)}|width=225px\n|type=Character Dream Style\n|appliedto=%%appliedto%%\n|universe=${universeField()}\n${output_from(item)}}}\n`
+    `{{infobox\n${output_image(item)}|width=225px\n|type=Character Dream Style\n|appliedto=%%appliedto%%${likelyCharactersNote(character)}\n|universe=${universeField()}\n${output_from(item)}}}\n`
 
     // this could be more elegant.... usually use the itemdescription, unless it is a returning starpath item
     {
