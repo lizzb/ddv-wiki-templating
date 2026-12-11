@@ -457,6 +457,7 @@ function editDistance(a, b) {
 // - One character in the item's name: that one.
 // - Several it could be ("Jack"): the one the row itself points to (its universe, or its Subgroup text); if that leaves
 //   more than one, none is chosen.
+// - One, but the row names only characters of another universe: none is chosen, that one is suggested last.
 // - None: TODO_CHARACTERNAME / TODO_UNIVERSE. `likely` then lists the candidates, best first: the names in the row's
 //   Subgroup text, close spellings, the characters of the row's universe. They are for the editor to check, so they
 //   only ever go into a comment.
@@ -471,18 +472,29 @@ function dreamStyleCharacter(item) {
     if (pointed.length != 1) pointed = inName.filter(isIn(inSubgroup));
     if (pointed.length == 1) inName = pointed;
   }
-  if (inName.length == 1) return { name: inName[0].name, universe: inName[0].universe, likely: [] };
+  // One word of a name can be an ordinary word ("Leading Lady", "Off the Hook"): when the row's universe, or else its
+  // Subgroup text, names only characters of another universe, that word is not taken for the character.
+  var doubted = null;
+  if (inName.length == 1) {
+    var sameUniverse = function (c) { return c.universe == inName[0].universe; };
+    var known = characterList().some(function (c) { return c.universe == rowUniverse; });
+    var contradicted = known ? rowUniverse != inName[0].universe : inSubgroup.length > 0 && !inSubgroup.some(sameUniverse);
+    if (!contradicted) return { name: inName[0].name, universe: inName[0].universe, likely: [] };
+    doubted = inName[0];
+    inName = [];
+  }
 
   var likely = inName.slice();
   var add = function (c) { if (!isIn(likely)(c)) likely.push(c); };
   inSubgroup.forEach(add);
   if (!inName.length) {
-    var words = name.split(/[^A-Za-z-]+/).filter(function (w) { return w.length >= 5; });
+    var words = doubted ? [] : name.split(/[^A-Za-z-]+/).filter(function (w) { return w.length >= 5; });
     characterList().forEach(function (c) {
       if (c.forms.some(function (f) { return words.some(function (w) { return f.length >= 5 && editDistance(w.toLowerCase(), f.toLowerCase()) <= (f.length >= 8 ? 2 : 1); }); })) add(c);
     });
     if (!likely.length) characterList().forEach(function (c) { if (c.universe == rowUniverse) add(c); });
   }
+  if (doubted) add(doubted);
   return { name: 'TODO_CHARACTERNAME', universe: 'TODO_UNIVERSE', likely: likely };
 }
 
